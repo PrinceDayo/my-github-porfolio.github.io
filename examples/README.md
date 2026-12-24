@@ -10,3 +10,9 @@ Original reference examples with synthetic data, not historical client deliverab
 - [sample-inventory.csv](powershell-automation/sample-inventory.csv)
 - [sample-tickets.csv](powershell-automation/sample-tickets.csv)
 - [sample-licenses.csv](powershell-automation/sample-licenses.csv)
+
+## GitHub Actions & CI/CD Engineering
+
+Implemented automated delivery workflows using GitHub Actions, YAML configurations, Git branching strategies and pull request processes to support consistent infrastructure and application deployments.
+
+[Practical CI/CD demonstration](https://github.com/PrinceDayo/portfolio/tree/main/examples/cicd-engineering) — original lab with automated tests, Terraform validation, artifact packaging and disposable local deployment.
