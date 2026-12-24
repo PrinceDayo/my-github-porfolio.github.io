@@ -1,0 +1,41 @@
+name: CI/CD engineering demo
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s examples/cicd-engineering
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform -chdir=examples/cicd-engineering/infra init -input=false
+      - run: terraform -chdir=examples/cicd-engineering/infra validate
+      - run: terraform -chdir=examples/cicd-engineering/infra plan -input=false
+      - name: Package application
+        run: python -m zipfile -c app.zip examples/cicd-engineering/app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-app
+          path: app.zip
+  deploy-lab:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: demo-app
+      - run: python -m zipfile -e app.zip deployed
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform -chdir=examples/cicd-engineering/infra init -input=false
+      - run: terraform -chdir=examples/cicd-engineering/infra apply -auto-approve -input=false
+      - run: terraform -chdir=examples/cicd-engineering/infra destroy -auto-approve -input=false
